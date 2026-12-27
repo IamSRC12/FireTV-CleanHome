@@ -21,3 +21,9 @@
 *.jar   binary
 *.apk   binary
 *.zip   binary
+
+# Keep GitHub language stats focused on the Android launcher source.
+tools/** linguist-vendored
+addons/** linguist-vendored
+tests/** linguist-vendored
+README.*.md linguist-documentation
