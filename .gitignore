@@ -26,3 +26,9 @@ launcher/replay_pid*.log
 .env
 .env.*
 !.env.example
+
+# Local AI / prompt scratch notes
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+PROMPT.md
