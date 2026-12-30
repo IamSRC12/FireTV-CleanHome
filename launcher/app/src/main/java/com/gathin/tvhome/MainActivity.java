@@ -3746,27 +3746,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         PopupWindow popup = glassPopup(panel, (int) (260 * density));
 
         boolean found = false;
-        try {
-            android.bluetooth.BluetoothAdapter bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
-            if (bt != null && bt.isEnabled()) {
-                java.util.Set<android.bluetooth.BluetoothDevice> bonded = bt.getBondedDevices();
-                if (bonded != null && !bonded.isEmpty()) {
-                    for (android.bluetooth.BluetoothDevice dev : bonded) {
-                        found = true;
-                        String name = dev.getName();
-                        if (name == null || name.isEmpty()) name = dev.getAddress();
-                        addSettingsMenuRow(rows, popup, R.drawable.ic_bluetooth, name, () -> {
-                            try {
-                                Intent intent = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
-                                open(intent);
-                            } catch (Exception e) {
-                                open(systemIntent(Settings.ACTION_SETTINGS));
-                            }
-                        });
+        boolean hasBluetoothConnect = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                || checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
+        if (hasBluetoothConnect) {
+            try {
+                android.bluetooth.BluetoothAdapter bt = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+                if (bt != null && bt.isEnabled()) {
+                    java.util.Set<android.bluetooth.BluetoothDevice> bonded = bt.getBondedDevices();
+                    if (bonded != null && !bonded.isEmpty()) {
+                        for (android.bluetooth.BluetoothDevice dev : bonded) {
+                            found = true;
+                            String name = dev.getName();
+                            if (name == null || name.isEmpty()) name = dev.getAddress();
+                            addSettingsMenuRow(rows, popup, R.drawable.ic_bluetooth, name, () -> {
+                                try {
+                                    Intent intent = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
+                                    open(intent);
+                                } catch (Exception e) {
+                                    open(systemIntent(Settings.ACTION_SETTINGS));
+                                }
+                            });
+                        }
                     }
                 }
-            }
-        } catch (Exception ignored) {}
+            } catch (SecurityException ignored) {
+            } catch (Exception ignored) {}
+        }
 
         if (!found) {
             addSettingsMenuRow(rows, popup, R.drawable.ic_bluetooth, "Remotes & Accessories", () -> {
